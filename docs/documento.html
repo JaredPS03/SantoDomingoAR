@@ -60,6 +60,8 @@ figcaption b { color: var(--ink); }
 .cover .photo { position: absolute; inset: 0 0 auto 0; height: 205mm; background: url("img/fachada.jpg") center 30% / cover; }
 .cover .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,24,19,.35) 0%, rgba(15,24,19,.05) 30%, rgba(15,24,19,.6) 70%, var(--dark) 100%); }
 .cover .top { position: relative; padding: 16mm 19mm 0; display: flex; justify-content: space-between; align-items: flex-start; font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
+.cover .top .inst { text-transform: none; letter-spacing: .02em; font-weight: 500; font-size: 8.4pt; line-height: 1.4; max-width: 110mm; padding: 2.5mm 4mm; border-radius: 2.5mm; background: rgba(15,24,19,.55); border: 1px solid rgba(245,239,227,.25); }
+.cover .top .inst b { display: block; font: 600 12.5pt/1.15 var(--display); letter-spacing: .01em; margin-bottom: .6mm; }
 .cover .top span { padding: 2mm 3.5mm; border-radius: 20mm; background: rgba(15,24,19,.55); border: 1px solid rgba(245,239,227,.25); }
 .cover .body { position: absolute; left: 19mm; right: 19mm; bottom: 18mm; display: grid; grid-template-columns: 1fr 52mm; gap: 10mm; align-items: end; }
 .cover .word { font: 600 11pt/1 var(--display); letter-spacing: .5em; text-transform: uppercase; color: #e8b85c; margin-bottom: 4mm; }
@@ -128,7 +130,10 @@ figcaption b { color: var(--ink); }
 <!-- ============ PORTADA ============ -->
 <section class="page cover">
   <div class="photo"></div>
-  <div class="top"><span>Tarea · Realidad aumentada</span><span>Pilar SD-01</span></div>
+  <div class="top">
+    <div class="inst"><b>Universidad Autónoma Benito Juárez de Oaxaca</b>Facultad de Sistemas Biológicos e Innovación Tecnológica</div>
+    <span>Sistemas Inmersivos</span>
+  </div>
   <div class="body">
     <div>
       <div class="word">Cantera</div>
@@ -136,8 +141,10 @@ figcaption b { color: var(--ink); }
       <p class="sub">Una aplicación de realidad aumentada para que cualquier turista vea cómo se levantó el Templo de Santo Domingo de Guzmán, en su idioma y sin pagar un guía.</p>
       <dl class="meta">
         <dt>Alumno</dt><dd>Jared Peralta Silva</dd>
-        <dt>Lugar</dt><dd>Andador turístico Macedonio Alcalá, Oaxaca de Juárez</dd>
-        <dt>Fecha</dt><dd>Noviembre de 2026</dd>
+        <dt>Carrera</dt><dd>Ingeniería en Innovación Tecnológica</dd>
+        <dt>Materia</dt><dd>Sistemas Inmersivos · Tarea: Realidad aumentada</dd>
+        <dt>Profesor</dt><dd>Dr. Jorge Fernando Ambros</dd>
+        <dt>Fecha</dt><dd>29 de noviembre de 2026 · Oaxaca de Juárez</dd>
         <dt>Demo</dt><dd>jaredps03.github.io/SantoDomingoAR</dd>
       </dl>
     </div>
