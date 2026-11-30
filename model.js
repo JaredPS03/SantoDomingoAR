@@ -407,9 +407,10 @@ window.CanteraModel = function (T, opts) {
   cross(ros, RX, 23.3, RZ);
 
   /* ---------- texturas auxiliares ---------- */
-  function curtainTexture() {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 576; const g = c.getContext('2d'); const R = rng(77);
-    const H = 576, horizon = H * (1 - 1.6 / 56);
+  function curtainTexture(opts) {
+    opts = opts || {};
+    const c = document.createElement('canvas'); c.width = 1024; c.height = opts.square ? 1024 : 576; const g = c.getContext('2d'); const R = rng(77);
+    const H = c.height, horizon = H * (1 - (opts.horizon || 1.6 / 56));
     const sky = g.createLinearGradient(0, 0, 0, horizon);
     sky.addColorStop(0, '#6f93b5'); sky.addColorStop(0.55, '#a9bfcf'); sky.addColorStop(1, '#e6dcc4');
     g.fillStyle = sky; g.fillRect(0, 0, 1024, H);
@@ -427,6 +428,10 @@ window.CanteraModel = function (T, opts) {
     ridge(horizon - 2, 38, 'rgba(110,124,98,.95)', 8);
     const gr = g.createLinearGradient(0, horizon, 0, H); gr.addColorStop(0, '#9b9370'); gr.addColorStop(1, '#7e7656');
     g.fillStyle = gr; g.fillRect(0, horizon, 1024, H - horizon);
+    if (opts.square) {
+      const vg = g.createRadialGradient(512, 560, 300, 512, 560, 760); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,30,20,.35)');
+      g.fillStyle = vg; g.fillRect(0, 0, 1024, H); return tex(c);
+    }
     g.globalCompositeOperation = 'destination-in';
     const mx = g.createLinearGradient(0, 0, 1024, 0); mx.addColorStop(0, 'rgba(0,0,0,0)'); mx.addColorStop(0.08, '#000'); mx.addColorStop(0.92, '#000'); mx.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = mx; g.fillRect(0, 0, 1024, H);
@@ -446,5 +451,24 @@ window.CanteraModel = function (T, opts) {
     g.fillStyle = gr; g.fillRect(0, 0, 8, 128); return new T.CanvasTexture(c);
   }
 
-  return { parts, M, curtainTexture, spriteTexture, fenceTexture };
+  /* hoja impresa y muro para la simulación de cámara (unidades: ancho de la foto = 1) */
+  function sheetTexture(img) {
+    const c = document.createElement('canvas'); c.width = 1200; c.height = 1700; const g = c.getContext('2d');
+    g.fillStyle = '#f7f5ef'; g.fillRect(0, 0, 1200, 1700);
+    if (img && img.complete && img.naturalWidth) g.drawImage(img, 100, 90, 1000, 1000);
+    g.fillStyle = '#1d2a22'; g.textAlign = 'left';
+    g.font = '600 64px Georgia, serif'; g.fillText('Templo de Santo Domingo', 100, 1215);
+    g.font = 'italic 44px Georgia, serif'; g.fillStyle = '#5a5f57'; g.fillText('de Guzmán · Oaxaca de Juárez', 100, 1280);
+    g.fillStyle = '#a8782a'; g.font = '700 30px Arial, sans-serif'; g.fillText('CANTERA · APUNTA LA APP A ESTA FOTO', 100, 1420);
+    g.fillStyle = '#8a8f87'; g.font = '28px Arial, sans-serif'; g.fillText('Marcador SD-01 · Realidad aumentada', 100, 1470);
+    return tex(c);
+  }
+  function wallTexture() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); const R = rng(31);
+    g.fillStyle = '#b9ad98'; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 9000; i++) { g.fillStyle = R() < 0.5 ? 'rgba(80,66,46,.08)' : 'rgba(255,248,232,.09)'; const s = 1 + R() * 3; g.fillRect(R() * 512, R() * 512, s, s); }
+    const t = tex(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(4, 3); return t;
+  }
+
+  return { parts, M, curtainTexture, spriteTexture, fenceTexture, sheetTexture, wallTexture };
 };

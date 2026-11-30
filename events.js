@@ -1,0 +1,55 @@
+/* Cantera · etiquetas que aparecen en 3D mientras la voz cuenta cada frase.
+   s: escena · from/to: posición en frases (1.5 = mitad de la 2.ª frase) · at: ancla en metros · i: icono */
+(function () {
+  const L = (es, en, fr, de, it, pt) => ({ es, en, fr, de, it, pt });
+  window.CANTERA.events = [
+    { s: 0, from: 0.15, to: 1.0, at: [-14, 10, 8], i: "tree", t: L("Huaxyácac · «en la punta de los guajes»", "Huaxyácac · “at the tip of the guajes”", "Huaxyácac · « à la pointe des guajes »", "Huaxyácac · „an der Spitze der Guajes“", "Huaxyácac · «sulla punta dei guaje»", "Huaxyácac · “na ponta dos guajes”") },
+    { s: 0, from: 1.05, to: 2.2, at: [15, 5.5, 11], i: "people", t: L("Pueblos zapotecos y mixtecos", "Zapotec and Mixtec peoples", "Peuples zapotèques et mixtèques", "Zapotekische und mixtekische Völker", "Popoli zapotechi e mixtechi", "Povos zapotecas e mixtecas") },
+    { s: 0, from: 1.45, to: 2.6, at: [-20, 8, -6], i: "pyramid", t: L("1486 · Guarnición mexica", "1486 · Aztec garrison", "1486 · Garnison aztèque", "1486 · Aztekische Garnison", "1486 · Guarnigione azteca", "1486 · Guarnição asteca") },
+    { s: 1, from: 0.2, to: 1.1, at: [-4, 4.2, 13], i: "cross", t: L("1528 · Llegan los dominicos", "1528 · The Dominicans arrive", "1528 · Arrivée des dominicains", "1528 · Die Dominikaner kommen", "1528 · Arrivano i domenicani", "1528 · Chegam os dominicanos") },
+    { s: 1, from: 1.05, to: 2.05, at: [0, 17.5, 10], i: "scroll", t: L("1551 · El cabildo cede el terreno", "1551 · The council grants the land", "1551 · Le conseil cède le terrain", "1551 · Der Stadtrat überlässt das Land", "1551 · Il consiglio cede il terreno", "1551 · O conselho cede o terreno") },
+    { s: 1, from: 1.5, to: 2.3, at: [0, 9, 10], i: "hourglass", t: L("Plazo: 20 años", "Deadline: 20 years", "Délai : 20 ans", "Frist: 20 Jahre", "Scadenza: 20 anni", "Prazo: 20 anos") },
+    { s: 1, from: 2.2, to: 3.0, at: [-13, 1.5, 0.8], i: "map", t: L("La traza del templo", "The church's layout", "Le tracé de l'église", "Der Grundriss der Kirche", "La pianta della chiesa", "O traçado da igreja") },
+    { s: 2, from: 0.05, to: 1.0, at: [0, 6, 3], i: "coin", t: L("Obra lenta: faltaba dinero", "Slow work: money was short", "Chantier lent : manque d'argent", "Langsamer Bau: Geldmangel", "Lavori lenti: mancavano i soldi", "Obra lenta: faltava dinheiro") },
+    { s: 2, from: 1.0, to: 1.9, at: [-6, 13, 4], i: "hourglass", t: L("1572 · Plazo +30 años", "1572 · Deadline +30 years", "1572 · Délai +30 ans", "1572 · Frist +30 Jahre", "1572 · Scadenza +30 anni", "1572 · Prazo +30 anos") },
+    { s: 2, from: 1.35, to: 2.25, at: [-1, 6.5, 19], i: "water", t: L("A cambio: agua potable para la ciudad", "In exchange: drinking water for the city", "En échange : l'eau potable de la ville", "Im Gegenzug: Trinkwasser für die Stadt", "In cambio: acqua potabile per la città", "Em troca: água potável para a cidade") },
+    { s: 2, from: 2.05, to: 3.0, at: [8, 5, 6], i: "hammer", t: L("Canteros y albañiles indígenas", "Indigenous stonemasons and builders", "Tailleurs de pierre et maçons indigènes", "Indigene Steinmetze und Maurer", "Scalpellini e muratori indigeni", "Canteiros e pedreiros indígenas") },
+    { s: 3, from: 0.0, to: 0.95, at: [22, 14.5, 24], i: "ruin", t: L("Convento de San Pablo", "San Pablo convent", "Couvent de San Pablo", "Kloster San Pablo", "Convento di San Pablo", "Convento de San Pablo") },
+    { s: 3, from: 0.22, to: 0.62, at: [-2, 16, 0], i: "quake", t: L("1603 · Sismo", "1603 · Earthquake", "1603 · Séisme", "1603 · Erdbeben", "1603 · Terremoto", "1603 · Terremoto") },
+    { s: 3, from: 0.62, to: 1.05, at: [-2, 12, 0], i: "quake", t: L("1604 · Sismo", "1604 · Earthquake", "1604 · Séisme", "1604 · Erdbeben", "1604 · Terremoto", "1604 · Terremoto") },
+    { s: 3, from: 1.1, to: 2.05, at: [-10, 19.6, -18], i: "wall", t: L("Muros gruesos, torres robustas", "Thick walls, sturdy towers", "Murs épais, tours robustes", "Dicke Mauern, kräftige Türme", "Muri spessi, torri robuste", "Paredes grossas, torres robustas") },
+    { s: 3, from: 2.05, to: 3.0, at: [0, 11, 3], i: "star", t: L("1608 · Inauguración, aún sin terminar", "1608 · Opened, still unfinished", "1608 · Inauguré, encore inachevé", "1608 · Eingeweiht, noch unfertig", "1608 · Inaugurato, ancora incompiuto", "1608 · Inaugurado, ainda inacabado") },
+    { s: 4, from: 0.18, to: 0.5, at: [-5.4, 4, 0.6], i: "layers", t: L("Primer cuerpo", "First tier", "Premier niveau", "Erstes Geschoss", "Primo ordine", "Primeiro corpo") },
+    { s: 4, from: 0.4, to: 0.72, at: [-5.4, 10.4, 0.6], i: "layers", t: L("Segundo cuerpo", "Second tier", "Deuxième niveau", "Zweites Geschoss", "Secondo ordine", "Segundo corpo") },
+    { s: 4, from: 0.6, to: 0.9, at: [-5.4, 16, 0.6], i: "layers", t: L("Tercer cuerpo", "Third tier", "Troisième niveau", "Drittes Geschoss", "Terzo ordine", "Terceiro corpo") },
+    { s: 4, from: 0.82, to: 1.05, at: [-3, 23, 0.6], i: "layers", t: L("Remate", "Crown", "Couronnement", "Aufsatz", "Coronamento", "Remate") },
+    { s: 4, from: 1.02, to: 2.0, at: [0, 21.4, 1.4], i: "sun", t: L("Santo Domingo y San Hipólito sostienen el templo", "Saint Dominic and Saint Hippolytus hold up the church", "Saint Dominique et saint Hippolyte soutiennent l'église", "Dominikus und Hippolyt halten die Kirche", "San Domenico e sant'Ippolito sorreggono la chiesa", "São Domingos e Santo Hipólito sustentam a igreja") },
+    { s: 4, from: 2.05, to: 3.0, at: [-9, 31.5, -3.2], i: "dome", t: L("Cúpulas de azulejo", "Tiled domes", "Coupoles d'azulejos", "Gekachelte Kuppeln", "Cupole di azulejos", "Cúpulas de azulejo") },
+    { s: 4, from: 3.0, to: 3.5, at: [30, 11, 3], i: "cap", t: L("1623 · Universidad", "1623 · University", "1623 · Université", "1623 · Universität", "1623 · Università", "1623 · Universidade") },
+    { s: 4, from: 3.45, to: 4.0, at: [0, 27, 0], i: "bell", t: L("1666 · Obra terminada", "1666 · Work complete", "1666 · Œuvre achevée", "1666 · Bau vollendet", "1666 · Opera conclusa", "1666 · Obra concluída") },
+    { s: 5, from: 0.1, to: 1.0, at: [24, 24.5, -11], i: "dome", t: L("1724 · Capilla del Rosario", "1724 · Rosary Chapel", "1724 · Chapelle du Rosaire", "1724 · Rosenkranzkapelle", "1724 · Cappella del Rosario", "1724 · Capela do Rosário") },
+    { s: 5, from: 1.0, to: 2.0, at: [24, 19, -11], i: "gold", t: L("Yesería y hoja de oro", "Carved plaster and gold leaf", "Stucs et feuille d'or", "Stuck und Blattgold", "Stucchi e foglia d'oro", "Estuque e folha de ouro") },
+    { s: 5, from: 2.0, to: 3.0, at: [5, 30, -10], i: "star", t: L("La última gran obra del conjunto", "The last great addition", "Le dernier grand ajout", "Der letzte große Anbau", "L'ultima grande aggiunta", "A última grande obra") },
+    { s: 6, from: 0.05, to: 1.0, at: [0, 15, 4], i: "sword", t: L("Siglo XIX · Guerra", "19th century · War", "XIXᵉ siècle · Guerre", "19. Jh. · Krieg", "Ottocento · Guerra", "Século XIX · Guerra") },
+    { s: 6, from: 1.05, to: 2.0, at: [-7, 4.5, 15], i: "flag", t: L("1812 · Tropas realistas", "1812 · Royalist troops", "1812 · Troupes royalistes", "1812 · Royalistische Truppen", "1812 · Truppe realiste", "1812 · Tropas realistas") },
+    { s: 6, from: 1.2, to: 2.0, at: [13, 4.5, 16], i: "flag", t: L("Tropas insurgentes", "Insurgent troops", "Troupes insurgées", "Aufständische Truppen", "Truppe insorte", "Tropas insurgentes") },
+    { s: 6, from: 2.0, to: 2.62, at: [13, 6.5, 9], i: "tent", t: L("1859 · Leyes de Reforma: cuartel y caballeriza", "1859 · Reform Laws: barracks and stables", "1859 · Lois de Réforme : caserne et écurie", "1859 · Reformgesetze: Kaserne und Stall", "1859 · Leggi di Riforma: caserma e stalla", "1859 · Leis de Reforma: quartel e estábulo") },
+    { s: 6, from: 2.55, to: 3.05, at: [0, 7.2, 1], i: "lock", t: L("1866 · Se suspende el culto", "1866 · Worship suspended", "1866 · Culte suspendu", "1866 · Gottesdienst eingestellt", "1866 · Culto sospeso", "1866 · Culto suspenso") },
+    { s: 6, from: 3.05, to: 4.0, at: [0, 14, 2], i: "return", t: L("1902 · Vuelve a la Iglesia", "1902 · Returned to the Church", "1902 · Rendue à l'Église", "1902 · Zurück an die Kirche", "1902 · Restituita alla Chiesa", "1902 · Devolvida à Igreja") },
+    { s: 7, from: 0.05, to: 1.0, at: [-4, 4.2, 13], i: "cross", t: L("1938 · Regresan los dominicos", "1938 · The Dominicans return", "1938 · Retour des dominicains", "1938 · Die Dominikaner kehren zurück", "1938 · Tornano i domenicani", "1938 · Voltam os dominicanos") },
+    { s: 7, from: 1.0, to: 2.0, at: [0, 31, 0], i: "globe", t: L("1987 · Patrimonio de la Humanidad", "1987 · World Heritage Site", "1987 · Patrimoine mondial", "1987 · Weltkulturerbe", "1987 · Patrimonio dell'Umanità", "1987 · Patrimônio da Humanidade") },
+    { s: 7, from: 2.0, to: 3.0, at: [27, 9.5, 3], i: "gem", t: L("Museo de las Culturas · Tumba 7 de Monte Albán", "Museum of Cultures · Tomb 7, Monte Albán", "Musée des Cultures · Tombe 7 de Monte Albán", "Museum der Kulturen · Grab 7, Monte Albán", "Museo delle Culture · Tomba 7 di Monte Albán", "Museu das Culturas · Tumba 7 de Monte Albán") },
+    { s: 7, from: 3.0, to: 4.0, at: [0, 17, 2], i: "eye", t: L("Esto es real", "This is real", "Ceci est réel", "Das ist echt", "Questo è reale", "Isto é real") }
+  ];
+
+  Object.assign(window.CANTERA.ui, {
+    startPrint: L("Apuntar a la foto impresa", "Point at the printed photo", "Viser la photo imprimée", "Auf das gedruckte Foto richten", "Inquadra la foto stampata", "Apontar para a foto impressa"),
+    startSite: L("Estoy frente a la iglesia", "I'm in front of the church", "Je suis devant l'église", "Ich stehe vor der Kirche", "Sono davanti alla chiesa", "Estou em frente à igreja"),
+    scanTitle: L("Apunta a la foto de Santo Domingo", "Point at the photo of Santo Domingo", "Visez la photo de Santo Domingo", "Richten Sie die Kamera auf das Foto", "Inquadra la foto di Santo Domingo", "Aponte para a foto de Santo Domingo"),
+    scanHint: L("Impresa o en otra pantalla, completa y con buena luz.", "Printed or on another screen, fully in view and well lit.", "Imprimée ou sur un autre écran, entière et bien éclairée.", "Gedruckt oder auf einem anderen Bildschirm, vollständig und gut beleuchtet.", "Stampata o su un altro schermo, intera e ben illuminata.", "Impressa ou em outra tela, inteira e com boa luz."),
+    loadingAR: L("Preparando el rastreo…", "Preparing tracking…", "Préparation du suivi…", "Tracking wird vorbereitet…", "Preparazione del tracciamento…", "Preparando o rastreamento…"),
+    found: L("Foto detectada", "Photo detected", "Photo détectée", "Foto erkannt", "Foto rilevata", "Foto detectada"),
+    lost: L("Vuelve a apuntar a la foto", "Point back at the photo", "Revisez la photo", "Wieder auf das Foto richten", "Torna a inquadrare la foto", "Aponte de novo para a foto"),
+    simChip: L("Simulación · foto impresa en un muro", "Simulation · printed photo on a wall", "Simulation · photo imprimée au mur", "Simulation · gedrucktes Foto an der Wand", "Simulazione · foto stampata su un muro", "Simulação · foto impressa na parede")
+  });
+})();
