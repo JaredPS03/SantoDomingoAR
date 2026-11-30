@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0c130f">
+<meta name="description" content="Cantera: la historia del Templo de Santo Domingo de Guzmán (Oaxaca) en realidad aumentada, con narración en 6 idiomas.">
+<title>Cantera · Santo Domingo AR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="intro">
+
+<!-- Fondo: cámara real o foto del modo demo -->
+<div id="bg">
+  <video id="cam" playsinline muted autoplay></video>
+  <img id="photo" src="assets/fachada.jpg" alt="" draggable="false">
+</div>
+<canvas id="gl" aria-label="Escena de realidad aumentada"></canvas>
+<div id="pins" aria-live="polite"></div>
+
+<!-- 1 · Portada (se abre al escanear el QR del pilar) -->
+<section id="intro" class="screen">
+  <div class="intro-top">
+    <span class="chip" data-t="eyebrow"></span>
+    <span class="pillar" data-t="pillar"></span>
+  </div>
+  <div class="intro-body">
+    <div class="wordmark">Cantera</div>
+    <h1 data-t="place"></h1>
+    <p class="tagline" data-t="tagline"></p>
+    <p class="meta" data-t="meta"></p>
+    <div class="langs" id="langsIntro" role="radiogroup"></div>
+    <button class="btn primary" id="btnStart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
+      <span data-t="start"></span>
+    </button>
+    <button class="btn ghost" id="btnDemo"><span data-t="demo"></span></button>
+    <p class="fine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span data-t="phones"></span></p>
+    <p class="err" id="camErr" hidden></p>
+  </div>
+</section>
+
+<!-- 2 · Alineación con la fachada real -->
+<section id="align" class="screen">
+  <div class="card top">
+    <h2 data-t="alignTitle"></h2>
+    <p data-t="alignHint"></p>
+    <p class="demo-only" data-t="demoHint"></p>
+  </div>
+  <div class="gestures" aria-hidden="true">
+    <svg viewBox="0 0 48 48"><path d="M24 8v32M8 24h32M24 8l-4 4M24 8l4 4M24 40l-4-4M24 40l4-4M8 24l4-4M8 24l4 4M40 24l-4-4M40 24l-4 4"/></svg>
+    <svg viewBox="0 0 48 48"><path d="M14 34 34 14M14 34v-8M14 34h8M34 14v8M34 14h-8"/></svg>
+  </div>
+  <div class="align-actions">
+    <button class="btn primary" id="btnLock"><span data-t="lock"></span></button>
+    <button class="btn text" id="btnReset"><span data-t="reset"></span></button>
+  </div>
+</section>
+
+<!-- 3 · Experiencia -->
+<section id="exp" class="screen">
+  <header class="era">
+    <span class="era-label" data-t="year"></span>
+    <div class="era-year" id="year">1486</div>
+    <div class="era-title" id="eraTitle"></div>
+    <div class="era-sub" id="eraSub"></div>
+  </header>
+  <nav class="tools">
+    <button class="icon" id="btnVoice" aria-label="Voz">
+      <svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>
+    </button>
+    <button class="icon" id="btnLang" aria-label="Idioma"><span id="langCode">ES</span></button>
+    <button class="icon" id="btnExit" aria-label="Salir"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </nav>
+  <div class="status" id="status"><i></i><span></span></div>
+
+  <footer class="dock">
+    <p class="caption" id="caption"></p>
+    <div class="timeline" id="timeline"></div>
+    <div class="controls">
+      <button class="icon" id="btnPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="icon play" id="btnPlay" aria-label="Pausa">
+        <svg class="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>
+        <svg class="playi" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>
+      </button>
+      <button class="icon" id="btnNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </footer>
+</section>
+
+<!-- 4 · Final -->
+<section id="end" class="screen">
+  <div class="card end-card">
+    <div class="wordmark small">Cantera</div>
+    <h2 data-t="endTitle"></h2>
+    <p data-t="endText"></p>
+    <p class="next" data-t="nextStops"></p>
+    <div class="row">
+      <button class="btn primary" id="btnReplay"><span data-t="replay"></span></button>
+      <button class="btn ghost" id="btnEndExit"><span data-t="exit"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Hojas flotantes -->
+<div class="sheet" id="pinCard" hidden>
+  <div class="sheet-body">
+    <span class="dot"></span>
+    <h3 id="pinTitle"></h3>
+    <p id="pinText"></p>
+    <button class="btn text" id="pinClose"><span data-t="close"></span></button>
+  </div>
+</div>
+<div class="sheet" id="langSheet" hidden>
+  <div class="sheet-body">
+    <h3 data-t="lang"></h3>
+    <div class="langs vertical" id="langsSheet" role="radiogroup"></div>
+    <button class="btn text" id="langClose"><span data-t="close"></span></button>
+  </div>
+</div>
+
+<div class="demo-chip" id="demoChip"><span data-t="demoChip"></span> · <span data-t="credit"></span></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="flash" id="flash"></div>
+
+<script src="vendor/three.min.js"></script>
+<script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"><\/script>')</script>
+<script src="content.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
