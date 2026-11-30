@@ -50,6 +50,7 @@
     loadingAR: L("Preparando el rastreo…", "Preparing tracking…", "Préparation du suivi…", "Tracking wird vorbereitet…", "Preparazione del tracciamento…", "Preparando o rastreamento…"),
     found: L("Foto detectada", "Photo detected", "Photo détectée", "Foto erkannt", "Foto rilevata", "Foto detectada"),
     lost: L("Vuelve a apuntar a la foto", "Point back at the photo", "Revisez la photo", "Wieder auf das Foto richten", "Torna a inquadrare la foto", "Aponte de novo para a foto"),
+    manual: L("No la detecta: alinear a mano", "Not detected: align by hand", "Non détectée : aligner à la main", "Nicht erkannt: von Hand ausrichten", "Non rilevata: allinea a mano", "Não detectou: alinhar à mão"),
     simChip: L("Simulación · foto impresa en un muro", "Simulation · printed photo on a wall", "Simulation · photo imprimée au mur", "Simulation · gedrucktes Foto an der Wand", "Simulazione · foto stampata su un muro", "Simulação · foto impressa na parede")
   });
 })();

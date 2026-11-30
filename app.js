@@ -583,18 +583,24 @@
       if (SIMCAM) { sim.update(app.time, view.W, view.H); await startTracking(sim.cvs, sim.cvs.width, sim.cvs.height); }
       else { await openCamera(); layout(); await startTracking(video, video.videoWidth, video.videoHeight); }
       scanStatus(ui('scanHint'));
+      setTimeout(() => { if (app.mode === 'print' && app.state === 'scan' && !app.everTracked) $('#btnManual').hidden = false; }, 8000);
     } catch (e) { console.error(e); exitToIntro(); $('#camErr').textContent = ui('camError'); $('#camErr').hidden = false; }
+  });
+  $('#btnManual').addEventListener('click', () => {
+    // respaldo: misma perspectiva de la foto, alineación con arrastrar/pellizcar y giroscopio
+    $('#btnManual').hidden = true; stopTracking(); requestMotion();
+    app.manualPhoto = true; setMode('site'); pose = { pos: PHOTO.pos.slice(), target: PHOTO.target.slice(), yaw: 0, pitch: 0, scale: 1 }; setState('align');
   });
   $('#btnSite').addEventListener('click', async () => {
     unlockAudio(); const motion = requestMotion(); $('#camErr').hidden = true;
     try { await openCamera(); } catch (e) { $('#camErr').textContent = ui('camError'); $('#camErr').hidden = false; return; }
-    await motion; setMode('site'); pose = clonePose(POSE_SITE); setState('align');
+    await motion; app.manualPhoto = false; setMode('site'); pose = clonePose(POSE_SITE); setState('align');
   });
   $('#btnDemo').addEventListener('click', () => {
     unlockAudio(); setMode('demo'); setState('scan'); scanStatus(ui('simChip'));
     setTimeout(() => { if (app.mode === 'demo' && app.state === 'scan') { toast(ui('found')); beginTour(); } }, 1700);
   });
-  $('#btnReset').addEventListener('click', () => { pose = clonePose(POSE_SITE); });
+  $('#btnReset').addEventListener('click', () => { pose = Object.assign(clonePose(POSE_SITE), app.manualPhoto ? { pos: PHOTO.pos.slice(), target: PHOTO.target.slice() } : {}); });
   $('#btnLock').addEventListener('click', () => {
     unlockAudio(); gyro.lockInv = gyro.has ? gyro.q.clone().invert() : null;
     beginTour(); toast(gyro.lockInv ? ui('tracking') : ui('noGyro'));
