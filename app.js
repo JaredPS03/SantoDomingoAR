@@ -532,7 +532,7 @@
     for (const pt of parts) {
       const gu = pt.ghost.material.uniforms;
       if (!inExp) {
-        pt.group.visible = st === 'align'; pt.plane.constant = 1e5; setLook(pt, 'depth');
+        pt.group.visible = st === 'align'; pt.plane.constant = 1e5; setLook(pt, 'fade', 0.3);
         pt.ghost.visible = st === 'align'; gu.uOpacity.value = 0.95; gu.uBelow.value = 1; gu.uFront.value = S * ((app.time * 9) % 44 - 2); gu.uGlow.value = 0.7;
         if (pt.scaffold) pt.scaffold.group.visible = false;
         continue;
