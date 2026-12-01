@@ -404,8 +404,8 @@ window.CanteraProps = function (T, site, MODEL) {
     const { s, P, inExp, time } = c;
     const k = inExp && s === 4 ? band(P, 1.0, 2.05, 0.2) : 0;
     rays.visible = halo.visible = k > 0.001; if (!rays.visible) return;
-    rays.material.opacity = k * (0.75 + 0.25 * Math.sin(time * 3)); rays.rotation.y = time * 0.2;
-    halo.material.opacity = k * (0.8 + 0.2 * Math.sin(time * 4)); halo.scale.setScalar(7 + Math.sin(time * 2) * 1);
+    rays.material.opacity = k * (0.32 + 0.1 * Math.sin(time * 3)); rays.rotation.y = time * 0.2;
+    halo.material.opacity = k * (0.45 + 0.1 * Math.sin(time * 4)); halo.scale.setScalar(4 + Math.sin(time * 2) * 0.5);
   }
   const bellGeo = new T.LatheGeometry([[0, 0], [0.55, 0], [0.5, 0.12], [0.38, 0.5], [0.3, 0.95], [0.12, 1.08], [0, 1.1]].map(([x, y]) => new T.Vector2(x, y)), 18); bellGeo.translate(0, -1.1, 0);
   const bellMat = new T.MeshStandardMaterial({ color: 0xb08a3e, metalness: 0.7, roughness: 0.35 });

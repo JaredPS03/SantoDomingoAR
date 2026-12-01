@@ -43,7 +43,7 @@
   /* ======================= render ======================= */
   const canvas = $('#gl');
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: SHOT, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.6 : 2));
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
@@ -58,7 +58,8 @@
   const site = new T.Group(); scene.add(site);
   const hemi = new T.HemisphereLight(0xdfe8ff, 0x7d6b4a, 0.6); scene.add(hemi);
   const sun = new T.DirectionalLight(0xfff0d8, 1.75);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  const COARSE = matchMedia('(pointer:coarse)').matches;
+  sun.castShadow = true; sun.shadow.mapSize.set(COARSE ? 1024 : 2048, COARSE ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 80, bottom: -80, near: 1, far: 520 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
@@ -161,16 +162,26 @@
   const WIN_CLIP = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(photoCam.projectionMatrix, photoCam.matrixWorldInverse)).planes.slice(0, 4);
   const NO_CLIP = [];
 
-  /* ======================= cortinas de cielo (tapan la iglesia real mientras no existe) ======================= */
-  const curtainG = new T.Group(); bgScene.add(curtainG);
-  const curtainMat = new T.MeshBasicMaterial({ map: MODEL.curtainTexture(), transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-  const curtain = new T.Mesh(new T.PlaneGeometry(100, 56).translate(6, 28, 0), curtainMat); curtain.position.z = -3; curtainG.add(curtain);
-  const paperMat = new T.MeshBasicMaterial({ map: MODEL.curtainTexture({ square: true, horizon: 0.075 }), transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-  const paperCurtain = new T.Mesh(new T.PlaneGeometry(1.012, 1.012), paperMat);
-  paperCurtain.matrixAutoUpdate = false; paperCurtain.matrix.copy(M_WIN_INV); paperCurtain.matrixWorldNeedsUpdate = true; bgScene.add(paperCurtain);
-  const cloudTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); for (let i = 0; i < 14; i++) { const x = (i * 97) % 512, y = 40 + ((i * 53) % 120), r = 40 + ((i * 31) % 50); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.scale(1, 0.5); g.fillStyle = gr; g.beginPath(); g.arc(x, y * 2, r, 0, 7); g.fill(); g.restore(); } const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; return t; })();
-  const clouds = new T.Mesh(new T.PlaneGeometry(1.0, 0.5), new T.MeshBasicMaterial({ map: cloudTex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
-  clouds.matrixAutoUpdate = false; clouds.matrix.copy(M_WIN_INV).multiply(new T.Matrix4().makeTranslation(0, 0.22, 0.002)); clouds.matrixWorldNeedsUpdate = true; bgScene.add(clouds);
+  /* ======================= velo temporal: la iglesia real queda visible como un fantasma del futuro ======================= */
+  // El velo usa la geometría completa del modelo: cubre exactamente la silueta de la iglesia real (foto o edificio)
+  // y deja el resto del fondo intacto. Primero escribe profundidad y luego pinta una sola capa translúcida.
+  const veilG = new T.Group(); bgScene.add(veilG);
+  const VEIL_VS = '#include <clipping_planes_pars_vertex>\nvarying float vY; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <clipping_planes_vertex>\n}';
+  const VEIL_FS = '#include <clipping_planes_pars_fragment>\nuniform float uAmt; uniform float uTime; uniform float uSweep; uniform vec3 uTop; uniform vec3 uLow; varying float vY;\n' +
+    'void main(){\n#include <clipping_planes_fragment>\n float h = clamp(vY / 36.0, 0.0, 1.0); vec3 c = mix(uLow, uTop, h);\n' +
+    ' float lines = 0.5 + 0.5 * sin(vY * 4.0 - uTime * 2.4); float a = uAmt * (0.84 + 0.16 * lines);\n' +
+    ' float sw = exp(-pow((vY - uSweep) * 0.55, 2.0)); c = mix(c, vec3(1.0, 0.86, 0.55), sw * 0.9); a = max(a, sw * 0.8);\n' +
+    ' if (a < 0.004) discard; gl_FragColor = vec4(c, a); }';
+  const veilMat = new T.ShaderMaterial({ uniforms: { uAmt: { value: 0 }, uTime: { value: 0 }, uSweep: { value: -99 }, uTop: { value: new T.Color(0xa9bccb) }, uLow: { value: new T.Color(0xcdbfa2) } }, vertexShader: VEIL_VS, fragmentShader: VEIL_FS, transparent: true, depthWrite: false, depthFunc: T.LessEqualDepth, clipping: true });
+  const veilDepth = new T.MeshBasicMaterial({ colorWrite: false });
+  site.updateMatrixWorld(true);
+  for (const g of Object.values(MODEL.parts)) g.traverse(o => {
+    if (!o.isMesh) return;
+    for (const [m, ro] of [[veilDepth, 0], [veilMat, 1]]) { const v = new T.Mesh(o.geometry, m); v.matrixAutoUpdate = false; v.matrix.copy(o.matrixWorld); v.renderOrder = ro; v.frustumCulled = false; veilG.add(v); }
+  });
+  const VEIL_AMT = [0.5, 0.48, 0.45, 0.45, 0.42, 0.4, 0.44];
+  // retícula que se pega a las esquinas de la foto rastreada
+  const RC = [[-0.5, 0.5], [0.5, 0.5], [-0.5, -0.5], [0.5, -0.5]].map(([x, y]) => new T.Vector3(x, y, 0).applyMatrix4(M_WIN_INV));
 
   const ground = new T.Mesh(new T.PlaneGeometry(300, 300).rotateX(-Math.PI / 2), new T.ShadowMaterial({ opacity: 0.3 }));
   ground.position.y = 0.02; ground.receiveShadow = true; site.add(ground);
@@ -411,7 +422,7 @@
   };
   const evEls = C.events.map(ev => {
     const el = document.createElement('div'); el.className = 'ev'; el.hidden = true;
-    el.innerHTML = `<i><svg viewBox="0 0 24 24"><path d="${ICONS[ev.i] || ICONS.star}"/></svg></i><span></span>`;
+    el.innerHTML = `<s></s><div class="card"><i><svg viewBox="0 0 24 24"><path d="${ICONS[ev.i] || ICONS.star}"/></svg></i><span></span></div>`;
     $('#chips').appendChild(el); return el;
   });
   const pinEls = {};
@@ -434,9 +445,25 @@
     el.classList.toggle('left', x > view.W * 0.58);
     return true;
   }
+  function placeEv(el, at) {
+    V.fromArray(at); V.project(camera);
+    if (V.z > 1 || Math.abs(V.y) > 0.98 || Math.abs(V.x) > 1.05) { el.hidden = true; return; }
+    const x = ((V.x + 1) / 2) * view.W, y = ((1 - V.y) / 2) * view.H;
+    el.hidden = false; el.style.setProperty('--x', x.toFixed(1) + 'px'); el.style.setProperty('--y', y.toFixed(1) + 'px');
+    const card = el.lastElementChild, hw = card.offsetWidth / 2 + 12;
+    el.style.setProperty('--dx', (clamp(x, hw, view.W - hw) - x).toFixed(1) + 'px');
+    el.classList.toggle('down', y < view.H * 0.24);
+  }
+  const retEl = $('#reticle'), retCorners = [...retEl.children];
+  function updateReticle() {
+    const on = (app.mode === 'print' || app.mode === 'demo') && visible3D();
+    retEl.hidden = !on; if (!on) return;
+    RC.forEach((p, i) => { V.copy(p).project(camera); retCorners[i].style.transform = `translate(${(((V.x + 1) / 2) * view.W).toFixed(1)}px, ${(((1 - V.y) / 2) * view.H).toFixed(1)}px)`; });
+  }
   function updateLabels() {
+    updateReticle();
     const show = visible3D();
-    C.events.forEach((ev, j) => { const el = evEls[j]; if (!show || ev.s !== app.scene || app.P < ev.from || app.P >= ev.to) { el.hidden = true; return; } place(el, ev.at, false); });
+    C.events.forEach((ev, j) => { const el = evEls[j]; if (!show || ev.s !== app.scene || app.P < ev.from || app.P >= ev.to) { el.hidden = true; return; } placeEv(el, ev.at); });
     const keys = show && app.scene === 7 && app.P >= 3.5 ? (C.scenePins[7] || []) : [];
     for (const [k, el] of Object.entries(pinEls)) { if (!keys.includes(k)) { el.hidden = true; continue; } place(el, C.pins[k].at, true); }
   }
@@ -470,6 +497,13 @@
     $('#pinCard').hidden = true;
     updateEra(true); setCaption(SI.sents[0]); markTimeline();
     if (app.playing) speakFrom(app.scene, 0); else { stopVoice(); app.voiceDone = true; }
+    showChapter();
+  }
+  function showChapter() {
+    const sc = C.scenes[app.scene], ch = $('#chapter');
+    ch.querySelector('small').textContent = `${String(app.scene + 1).padStart(2, '0')} / ${String(C.scenes.length).padStart(2, '0')} · ${sc.y0} — ${sc.y1 || ui('today')}`;
+    ch.querySelector('b').textContent = tr(sc.title); ch.querySelector('em').textContent = tr(sc.sub);
+    ch.classList.remove('show'); void ch.offsetWidth; if (!SHOT) ch.classList.add('show');
   }
   function next() { if (app.scene < C.scenes.length - 1) goScene(app.scene + 1); else finish(); }
   function finish() { app.playing = false; stopVoice(); setState('end'); }
@@ -492,6 +526,7 @@
     if (app.scene === 3) for (const q of PROPS.quakes) if (app.prevP < q && app.P >= q) { if (navigator.vibrate) { try { navigator.vibrate([90, 40, 160, 60, 220]); } catch (e) { /* nada */ } } const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
     if (app.P >= SI.n - 1e-3 && (app.voiceDone || !voiceOn())) { app.hold += dt; if (app.hold > 1.3) next(); }
     updateEra(false); markTimeline();
+    cap.style.setProperty('--sp', (app.P - Math.floor(app.P)).toFixed(3));
   }
 
   /* ======================= mundo = f(escena, P) ======================= */
@@ -499,14 +534,15 @@
   let veilKey = '';
   function setVeil(v, gray) {
     const key = v.toFixed(3) + gray.toFixed(3); if (key === veilKey) return; veilKey = key;
-    bg.style.filter = v < 0.002 ? '' : `sepia(${(0.5 * v).toFixed(3)}) saturate(${(1 - 0.35 * v).toFixed(3)}) brightness(${(1 - 0.42 * v).toFixed(3)}) contrast(${(1 - 0.06 * v).toFixed(3)}) grayscale(${gray.toFixed(3)})`;
+    bg.style.filter = v < 0.002 ? '' : `sepia(${(0.3 * v).toFixed(3)}) saturate(${(1 - 0.2 * v).toFixed(3)}) brightness(${(1 - 0.1 * v).toFixed(3)}) grayscale(${gray.toFixed(3)})`;
   }
   const WARM = new T.Color(0xffb56e), NOON = new T.Color(0xfff2dc), H = {}, HS = {}, CAMPOS = new T.Vector3();
   function applyWorld(dt) {
     const st = app.state, S = app.mode === 'site' ? pose.scale : 1;
     const inExp = st === 'exp' || st === 'end', s = st === 'end' ? 7 : app.scene, n = SI ? SI.n : 4, P = st === 'end' ? n : app.P;
     const show3D = st !== 'intro' && st !== 'scan' && (app.mode !== 'print' || app.tracked || (app.time - app.lostT < 0.4));
-    site.visible = show3D; site.scale.setScalar(S); curtainG.scale.setScalar(S);
+    site.visible = show3D; site.scale.setScalar(S); veilG.scale.setScalar(S);
+    const lockK = app.lockT ? clamp(1 - (app.time - app.lockT) / 2.6) : 0;
     const fadeAll = s === 7 ? win(P, 3.0, 3.5) : 0;
     for (const pt of parts) {
       const gu = pt.ghost.material.uniforms;
@@ -525,7 +561,8 @@
       if (s === 7) go = 0.95 * win(P, 3.0, 3.3) * (1 - 0.65 * win(P, 3.5, 4.0));
       else if (s >= pt.planned && h < pt.max - 0.05) go = 0.5 * (s === pt.planned ? win(P, pt.planned === 1 ? 2.3 : 0, pt.planned === 1 ? 2.9 : 0.3) : 1);
       if (s === 5 && P > 2.0 && P < 3.0) go = Math.max(go, 0.7 * band(P, 2.0, 3.0, 0.2));
-      gu.uOpacity.value = go; gu.uFront.value = S * h; gu.uGlow.value = partBuilding(pt, s, P) ? 1 : 0; gu.uBelow.value = s === 7 || s === 5 ? 1 : 0.12;
+      if (lockK > 0 && s <= 1) go = Math.max(go, 0.95 * lockK);
+      gu.uOpacity.value = go; gu.uFront.value = S * h; gu.uGlow.value = partBuilding(pt, s, P) ? 1 : 0; gu.uBelow.value = s === 7 || s === 5 || lockK > 0 ? 1 : 0.12;
       pt.ghost.visible = go > 0.003 || gu.uGlow.value > 0;
       if (pt.scaffold) { pt.scaffold.group.visible = s <= 4 && h > pt.base + 0.05 && h < pt.max - 0.05; pt.scaffold.plane.constant = S * (h + 2.2); }
     }
@@ -534,9 +571,9 @@
     const cur = !inExp ? 0 : s < 7 ? 1 : 1 - fadeAll;
     const onPaper = app.mode === 'print' || app.mode === 'demo';
     const wantClip = onPaper ? WIN_CLIP : NO_CLIP; if (renderer.clippingPlanes !== wantClip) renderer.clippingPlanes = wantClip;
-    curtainMat.opacity = cur; curtainG.visible = cur > 0.001 && !onPaper && show3D;
-    paperMat.opacity = cur; paperCurtain.visible = cur > 0.001 && onPaper && show3D;
-    clouds.visible = paperCurtain.visible; clouds.material.opacity = cur * 0.8; cloudTex.offset.x = (app.time * 0.012) % 1;
+    const vAmt = !inExp ? 0 : s < 7 ? VEIL_AMT[s] : 0.48 * (1 - fadeAll);
+    const vu = veilMat.uniforms; vu.uAmt.value = vAmt * cur; vu.uTime.value = app.time; vu.uSweep.value = lockK > 0 ? lerp(-6, 44, 1 - lockK) : -99;
+    veilG.visible = show3D && (vu.uAmt.value > 0.002 || lockK > 0);
     let v = inExp ? VEIL[s] : 0; if (s === 7 && inExp) v = 0.6 * (1 - fadeAll);
     if (s === 6 && inExp) v = lerp(0.92, 0.75, win(P, 3.0, 3.6));
     setVeil(v, inExp && s === 6 ? 0.65 * v * (1 - win(P, 3.0, 3.6)) : 0);
@@ -562,7 +599,7 @@
     renderer.clear();
     if (app.state === 'intro' || app.state === 'scan') return;
     if (!site.visible) return;
-    if (curtainG.visible || paperCurtain.visible) renderer.render(bgScene, camera);
+    if (veilG.visible) { renderer.render(bgScene, camera); renderer.clearDepth(); }
     renderer.render(scene, camera);
   }
 
@@ -572,6 +609,7 @@
   let wake = null;
   async function keepAwake() { try { wake = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { wake = null; } }
   function beginTour() {
+    app.lockT = app.time; retEl.classList.remove('lock'); void retEl.offsetWidth; retEl.classList.add('lock');
     keepAwake(); setState('exp'); app.playing = true; body.classList.remove('paused'); goScene(+(QS.get('scene') || 0));
   }
   function scanStatus(t) { $('#scanStatus').textContent = t; }
